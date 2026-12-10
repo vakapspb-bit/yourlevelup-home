@@ -190,3 +190,8 @@ header{flex-direction:row;align-items:center;gap:1.5rem;margin:2rem 0;display:fl
     font: 600 .75rem/1.4 system-ui, sans-serif;
   }
 }
+
+/* Override the inline sidebar layer set by Quartz while search is open. */
+.page > #quartz-body .sidebar.left:has(.search-container.active) {
+  z-index: 10000 !important;
+}

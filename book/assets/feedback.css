@@ -13,8 +13,7 @@ article .project-feedback > h2 {
   align-items: stretch;
 }
 
-.project-feedback-panel,
-.project-feedback-draft {
+.project-feedback-panel {
   border: 1px solid var(--lightgray);
   border-radius: .85rem;
   padding: clamp(.9rem, 3vw, 1.3rem);
@@ -124,76 +123,100 @@ article .project-feedback > h2 {
   margin-top: .8rem;
 }
 
-.project-feedback-note {
+.project-feedback-page {
+  --feedback-accent: #7099f1;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+.project-feedback-page .project-feedback-intro {
   color: var(--darkgray);
-  font-size: .8rem;
+  margin: 0 0 1.5rem;
 }
 
-.project-feedback-form {
+.project-feedback-form,
+.project-feedback-fields {
   display: grid;
-  gap: 1rem;
+  align-items: start;
+  gap: 1.3rem;
 }
 
-.project-feedback-options,
-.project-feedback-used {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .45rem 1rem;
+.project-feedback-faces {
+  max-width: none;
 }
 
-.project-feedback-options label,
-.project-feedback-used label {
-  display: flex;
-  align-items: center;
-  gap: .35rem;
-  margin: 0;
-  min-height: 32px;
+.project-feedback-faces span {
+  min-height: 52px;
+  border-color: var(--lightgray);
+  border-radius: .65rem;
+  background: color-mix(in srgb, var(--dark) 5%, var(--light));
+  font-size: clamp(1.18rem, 6vw, 1.8rem);
+  filter: grayscale(1);
+}
+
+.project-feedback-faces input:checked + span {
+  background: color-mix(in srgb, var(--feedback-accent) 28%, var(--light));
+  border-color: var(--feedback-accent);
+  filter: none;
+}
+
+.project-feedback-faces input:focus-visible + span {
+  outline-color: var(--feedback-accent);
+}
+
+.project-feedback-faces + .project-feedback-scale-labels {
+  max-width: none;
+  margin-top: .5rem;
+  font-size: .8rem;
 }
 
 .project-feedback-field {
   display: grid;
-  gap: .4rem;
+  gap: .6rem;
   margin: 0;
+  min-width: 0;
   font-weight: 700;
 }
 
-.project-feedback-field + .project-feedback-field,
-.project-feedback-field + .project-feedback-used {
-  margin-top: .85rem;
-}
-
-.project-feedback-field :is(input, select, textarea) {
+.project-feedback-field textarea {
   box-sizing: border-box;
   width: 100%;
-  min-width: 0;
-  padding: .55rem .65rem;
-  min-height: 44px;
-  background: var(--light);
+  min-height: 8rem;
+  padding: .65rem .8rem;
   border: 1px solid var(--gray);
-  border-radius: .45rem;
+  border-radius: .65rem;
+  background: var(--light);
   color: var(--dark);
-  font: 400 1rem/1.4 system-ui, sans-serif;
-}
-
-.project-feedback-field textarea {
+  font: 400 1rem/1.45 system-ui, sans-serif;
   resize: vertical;
 }
 
-.project-feedback-form > :is(p, button),
-.project-feedback-draft > p {
+.project-feedback-field textarea::placeholder {
+  color: var(--darkgray);
+  opacity: .8;
+}
+
+.project-feedback-form .project-feedback-button[type="submit"] {
+  min-height: 50px;
+  border-color: var(--feedback-accent);
+  border-radius: .65rem;
+  background: var(--feedback-accent);
+  color: #10182b;
+  font-size: 1rem;
+}
+
+.project-feedback-form > .project-feedback-status {
   margin: 0;
 }
 
-.project-feedback-form > button {
-  justify-self: start;
-}
+@media (min-width: 801px) {
+  .project-feedback-fields {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  }
 
-.project-feedback-draft {
-  margin-top: 1rem;
-}
-
-.project-feedback-draft > * + * {
-  margin-top: .75rem;
+  .project-feedback-form > button {
+    justify-self: end;
+    min-width: 9rem;
+  }
 }
 
 .project-feedback .project-feedback-copy {
@@ -215,16 +238,6 @@ article .project-feedback > h2 {
   margin: .6rem 0 0;
   color: var(--dark);
   font-size: .9rem;
-}
-
-.project-feedback-draft > summary {
-  cursor: pointer;
-  color: var(--secondary);
-  font-weight: 700;
-}
-
-.project-feedback-draft > summary + p {
-  margin-top: .75rem;
 }
 
 .author-card-copy > .author-contact + .author-contact {

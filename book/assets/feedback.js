@@ -1,121 +1,55 @@
 const endpoint = 'https://pedagog-feedback.va-kap-spb.chatgpt.site/api/responses';
 const directEndpoint = new URL('/submit', new URL(endpoint, location.href));
-const kinds = {
-  review: { title: 'Отзыв о сайте', label: 'Что стоит улучшить или добавить?' },
-  question: { title: 'Вопрос о сайте', label: 'Напишите ваш вопрос' },
-  error: { title: 'Сообщение об ошибке', label: 'Опишите, что произошло' },
-};
-
+const usefulnessValues = ['1 — совсем не помог', '2', '3', '4', '5 — полностью помог'];
 const initialized = new WeakSet();
 
-function answer(data, name) {
-  return String(data.get(name) ?? '').trim();
-}
-
-function readResponse(form, kind) {
+function readResponse(form, quick) {
   const data = new FormData(form);
-  if (kind === 'rating') {
-    const rating = answer(data, 'rating');
-    return /^[1-5]$/.test(rating) ? { kind, rating: Number(rating) } : null;
-  }
+  const rating = Number(data.get('rating'));
+  const validRating = Number.isInteger(rating) && rating >= 1 && rating <= 5;
+  if (quick) return validRating ? { kind: 'rating', rating } : null;
 
-  const message = answer(data, 'message');
-  if (kind === 'review') {
-    const usefulness = answer(data, 'usefulness');
-    const used = data.getAll('used');
-    return message || usefulness || used.length ? { kind, usefulness, used, message } : null;
-  }
-  if (!message) return null;
-  if (kind === 'question') return { kind, topic: answer(data, 'question_topic'), message };
-  return { kind, type: answer(data, 'error_type'), page: answer(data, 'page'), message };
-}
-
-function prepareOptionalReply(draft, recipient, id, response) {
-  const subject = 'Педагог · ' + kinds[response.kind].title + ' · просьба ответить';
-  const lines = [
-    'Здравствуйте! Прошу ответить на моё обращение к проекту «Педагог».',
-    'Номер обращения: ' + id,
-  ];
-  const answers = [
-    response.usefulness && 'Оценка полезности: ' + response.usefulness,
-    response.used?.length && 'Полезные разделы: ' + response.used.join(', '),
-    response.topic && 'Тема: ' + response.topic,
-    response.type && 'Тип ошибки: ' + response.type,
-    response.page && 'Страница: ' + response.page,
-    response.message,
-  ].filter(Boolean);
-  const body = lines.concat(answers).join('\r\n\r\n');
-  const base = 'mailto:' + recipient + '?subject=' + encodeURIComponent(subject) + '&body=';
-  const url = base + encodeURIComponent(body);
-  const copy = draft.querySelector('[data-feedback-draft-text]');
-  const copyStatus = draft.querySelector('[data-feedback-copy-status]');
-
-  draft.querySelector('[data-feedback-draft-email]').textContent = recipient;
-  draft.querySelector('[data-feedback-open-mail]').href = url.length <= 3500
-    ? url
-    : base + encodeURIComponent(lines.join('\r\n\r\n'));
-  copy.value = 'Тема: ' + subject + '\n\n' + body;
-  draft.hidden = false;
-  draft.querySelector('[data-feedback-copy]').addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(copy.value);
-      copyStatus.textContent = 'Текст скопирован.';
-    } catch {
-      copy.focus();
-      copy.select();
-      copyStatus.textContent = 'Текст выделен. Скопируйте его.';
-    }
-  });
+  const message = String(data.get('message') ?? '').trim();
+  if (!message && !validRating) return null;
+  return { kind: 'review', usefulness: validRating ? usefulnessValues[rating - 1] : '', message };
 }
 
 function initializeFeedback() {
-  for (const section of document.querySelectorAll('[data-project-feedback]')) {
-    const form = section.querySelector('[data-feedback-form]');
-    if (!form || initialized.has(form)) continue;
+  for (const form of document.querySelectorAll('[data-project-feedback] [data-feedback-form]')) {
+    if (initialized.has(form)) continue;
     initialized.add(form);
 
     const submit = form.querySelector('button[type="submit"]');
-    const draft = section.querySelector('[data-feedback-draft]');
     const direct = form.querySelector('[data-feedback-direct]');
     const status = form.querySelector('[data-feedback-status]');
+    const message = form.elements.message;
     const quick = form.dataset.feedbackForm === 'quick';
-    const currentKind = () => quick ? 'rating' : form.querySelector('input[name="kind"]:checked')?.value ?? 'review';
     let pending = false;
     let saved = false;
     let lastPayload;
     let id;
 
-    const showStatus = message => {
+    function showStatus(text) {
       status.hidden = false;
-      status.textContent = message;
-    };
+      status.textContent = text;
+    }
 
     function update() {
       if (pending || saved) return;
-      if (quick) {
-        submit.hidden = !form.querySelector('input[name="rating"]:checked');
-        return;
-      }
-      const kind = currentKind();
-      for (const branch of form.querySelectorAll('[data-feedback-branch]')) {
-        branch.hidden = branch.dataset.feedbackBranch !== kind;
-        if (branch.matches('fieldset')) branch.disabled = branch.hidden;
-        else for (const field of branch.querySelectorAll('input, select')) field.disabled = branch.hidden;
-      }
-      form.elements.message.required = kind !== 'review';
-      form.elements.message.setCustomValidity('');
-      form.querySelector('[data-feedback-message-label]').textContent = kinds[kind].label;
+      if (quick) submit.hidden = !form.querySelector('input[name="rating"]:checked');
       submit.disabled = false;
     }
 
-    form.addEventListener('change', update);
     form.addEventListener('input', () => {
-      form.elements.message?.setCustomValidity('');
-      if (!pending && !saved && !direct.hidden) {
+      message?.setCustomValidity('');
+      if (!pending && !saved) {
         direct.hidden = true;
         status.hidden = true;
+        update();
       }
     });
+    update();
+
     direct.addEventListener('click', () => {
       if (pending || saved || !id) return;
       const request = document.createElement('form');
@@ -132,20 +66,15 @@ function initializeFeedback() {
       request.submit();
       request.remove();
     });
-    update();
 
     form.addEventListener('submit', async event => {
       event.preventDefault();
       if (pending || saved) return;
 
-      const kind = currentKind();
-      const response = readResponse(form, kind);
+      const response = readResponse(form, quick);
       if (!response) {
-        const message = form.elements.message;
         if (message) {
-          message.setCustomValidity(kind === 'review'
-            ? 'Поставьте оценку, выберите полезный раздел или напишите комментарий.'
-            : 'Напишите текст обращения.');
+          message.setCustomValidity('Выберите оценку или напишите сообщение.');
           message.reportValidity();
         }
         return;
@@ -156,11 +85,11 @@ function initializeFeedback() {
         lastPayload = serialized;
         id = crypto.randomUUID();
       }
-      const activeInputs = Array.from(form.querySelectorAll('input:not(:disabled), select:not(:disabled), textarea:not(:disabled)'));
+      const controls = Array.from(form.querySelectorAll('input:not(:disabled), textarea:not(:disabled)'));
       pending = true;
       submit.disabled = true;
       direct.hidden = true;
-      activeInputs.forEach(input => { input.disabled = true; });
+      controls.forEach(input => { input.disabled = true; });
       form.setAttribute('aria-busy', 'true');
       showStatus('Отправляем…');
 
@@ -177,10 +106,8 @@ function initializeFeedback() {
       } catch {
         showStatus('Подтверждение не пришло. Можно повторить отправку в отдельной вкладке.');
         direct.hidden = false;
-        activeInputs.forEach(input => { input.disabled = false; });
+        controls.forEach(input => { input.disabled = false; });
         submit.disabled = false;
-        pending = false;
-        update();
         return;
       } finally {
         clearTimeout(timeout);
@@ -190,8 +117,7 @@ function initializeFeedback() {
 
       saved = true;
       submit.hidden = true;
-      showStatus(quick ? 'Спасибо! Оценка сохранена.' : 'Спасибо! Обращение сохранено.');
-      if (draft) prepareOptionalReply(draft, section.dataset.feedbackEmail, id, response);
+      showStatus(quick ? 'Спасибо! Оценка сохранена.' : 'Спасибо! Ответ сохранён.');
     });
   }
 }

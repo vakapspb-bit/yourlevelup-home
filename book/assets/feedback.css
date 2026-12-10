@@ -220,11 +220,6 @@ article .project-feedback > h2 {
   }
 }
 
-.project-feedback .project-feedback-copy {
-  background: var(--light);
-  color: var(--secondary);
-}
-
 .project-feedback [hidden] {
   display: none;
 }

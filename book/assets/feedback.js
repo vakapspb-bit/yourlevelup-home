@@ -100,28 +100,25 @@ function initializeFeedback() {
     const status = form.querySelector('[data-feedback-status]');
     const message = form.elements.message;
     const quick = form.dataset.feedbackForm === 'quick';
+    const submitLabel = submit.textContent;
+    const thankYou = 'Спасибо за отзыв!';
     let pending = false;
     let saved = false;
     let lastPayload;
     let id;
 
-    function showStatus(text) {
-      status.hidden = false;
-      status.textContent = text;
-    }
-
     function update() {
       if (pending || saved) return;
       if (quick) submit.hidden = !form.querySelector('input[name="rating"]:checked');
+      submit.classList.remove('is-acknowledged');
+      submit.textContent = submitLabel;
       submit.disabled = false;
+      status.textContent = '';
     }
 
     form.addEventListener('input', () => {
       message?.setCustomValidity('');
-      if (!pending && !saved) {
-        status.hidden = true;
-        update();
-      }
+      update();
     });
     update();
 
@@ -138,30 +135,26 @@ function initializeFeedback() {
         return;
       }
 
-      const serialized = JSON.stringify(response);
-      if (serialized !== lastPayload) {
-        lastPayload = serialized;
-        id = responseId();
-      }
       const controls = Array.from(form.querySelectorAll('input:not(:disabled), textarea:not(:disabled)'));
       pending = true;
       submit.disabled = true;
+      submit.classList.add('is-acknowledged');
+      submit.textContent = thankYou;
+      status.textContent = thankYou;
       controls.forEach(input => { input.disabled = true; });
-      form.setAttribute('aria-busy', 'true');
       try {
+        const serialized = JSON.stringify(response);
+        if (serialized !== lastPayload) {
+          id = responseId();
+          lastPayload = serialized;
+        }
         saved = await sendResponse(response, id);
+      } catch {
+        saved = false;
       } finally {
         pending = false;
-        form.removeAttribute('aria-busy');
-        if (!saved) {
-          controls.forEach(input => { input.disabled = false; });
-          update();
-        }
+        if (!saved) controls.forEach(input => { input.disabled = false; });
       }
-
-      if (!saved) return;
-      submit.hidden = true;
-      showStatus(quick ? 'Спасибо! Оценка сохранена.' : 'Спасибо! Ответ сохранён.');
     });
   }
 }

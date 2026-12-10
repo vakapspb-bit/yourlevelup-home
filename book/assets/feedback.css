@@ -1,0 +1,234 @@
+article .project-feedback {
+  margin-block: 2rem;
+}
+
+article .project-feedback > h2 {
+  margin: 0 0 .85rem;
+}
+
+.project-feedback-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: stretch;
+}
+
+.project-feedback-panel,
+.project-feedback-draft {
+  border: 1px solid var(--lightgray);
+  border-radius: .85rem;
+  padding: clamp(.9rem, 3vw, 1.3rem);
+  min-width: 0;
+}
+
+.project-feedback-panel h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.project-feedback-panel h3 + p {
+  margin: .65rem 0 1rem;
+}
+
+.project-feedback form {
+  margin: 0;
+}
+
+.project-feedback fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.project-feedback legend {
+  padding: 0;
+  margin-bottom: .65rem;
+  font-weight: 700;
+}
+
+.project-feedback-scale {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: .35rem;
+  max-width: 18rem;
+}
+
+.project-feedback-scale label {
+  position: relative;
+  display: block;
+}
+
+.project-feedback-scale input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+}
+
+.project-feedback-scale span,
+.project-feedback .project-feedback-button {
+  min-height: 44px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--secondary);
+  border-radius: .5rem;
+  cursor: pointer;
+}
+
+.project-feedback-scale span {
+  width: 100%;
+  color: var(--dark);
+  background: var(--light);
+}
+
+.project-feedback-scale input:checked + span,
+.project-feedback .project-feedback-button {
+  background: var(--secondary);
+  color: var(--light);
+  font-weight: 700;
+}
+
+.project-feedback :is(a, button, input, select, textarea):focus-visible,
+.project-feedback-scale input:focus-visible + span {
+  outline: 2px solid var(--secondary);
+  outline-offset: 3px;
+}
+
+.project-feedback-scale-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: .5rem;
+  max-width: 18rem;
+  color: var(--darkgray);
+  font: .75rem/1.4 system-ui, sans-serif;
+  margin-top: .35rem;
+}
+
+.project-feedback .project-feedback-button {
+  color: var(--light);
+  padding: .5rem .8rem;
+  font: 700 .9rem/1.3 system-ui, sans-serif;
+  text-align: center;
+  text-decoration: none;
+}
+
+.project-feedback button:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+.project-feedback-rating + button {
+  margin-top: .8rem;
+}
+
+.project-feedback-note {
+  color: var(--darkgray);
+  font-size: .8rem;
+}
+
+.project-feedback-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.project-feedback-options,
+.project-feedback-used {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem 1rem;
+}
+
+.project-feedback-options label,
+.project-feedback-used label {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  margin: 0;
+  min-height: 32px;
+}
+
+.project-feedback-field {
+  display: grid;
+  gap: .4rem;
+  margin: 0;
+  font-weight: 700;
+}
+
+.project-feedback-field + .project-feedback-field,
+.project-feedback-field + .project-feedback-used {
+  margin-top: .85rem;
+}
+
+.project-feedback-field :is(input, select, textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: .55rem .65rem;
+  min-height: 44px;
+  background: var(--light);
+  border: 1px solid var(--gray);
+  border-radius: .45rem;
+  color: var(--dark);
+  font: 400 1rem/1.4 system-ui, sans-serif;
+}
+
+.project-feedback-field textarea {
+  resize: vertical;
+}
+
+.project-feedback-form > :is(p, button),
+.project-feedback-draft > p {
+  margin: 0;
+}
+
+.project-feedback-form > button {
+  justify-self: start;
+}
+
+.project-feedback-draft {
+  margin-top: 1rem;
+}
+
+.project-feedback-draft > * + * {
+  margin-top: .75rem;
+}
+
+.project-feedback .project-feedback-copy {
+  background: var(--light);
+  color: var(--secondary);
+}
+
+.project-feedback [hidden] {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .project-feedback-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.project-feedback-status {
+  margin: .6rem 0 0;
+  color: var(--dark);
+  font-size: .9rem;
+}
+
+.project-feedback-draft > summary {
+  cursor: pointer;
+  color: var(--secondary);
+  font-weight: 700;
+}
+
+.project-feedback-draft > summary + p {
+  margin-top: .75rem;
+}
+
+.author-card-copy > .author-contact + .author-contact {
+  display: flex;
+  width: fit-content;
+  margin-top: .5rem;
+}

@@ -85,16 +85,19 @@ header{flex-direction:row;align-items:center;gap:1.5rem;margin:2rem 0;display:fl
   height: 650px;
 }
 
-.navigator-graph.is-narrow[data-selected]:not([data-selected=""]) {
-  height: 710px;
-}
-
 .navigator-graph .graph-root.is-muted {
-  width: 22%;
+  width: 30.5%;
+  max-width: 126px;
+  height: 72px;
+  min-height: 72px;
+  padding: .25rem .22rem;
+  font-size: clamp(.65rem, 2.8vw, .76rem);
+  opacity: .74;
 }
 
-.navigator-graph.is-narrow .graph-root.is-muted {
-  width: 44%;
+.navigator-graph .graph-root.is-muted .graph-root-title {
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .document-reader .document-table-scroll-hint {

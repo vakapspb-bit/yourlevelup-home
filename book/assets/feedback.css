@@ -124,6 +124,7 @@ article .project-feedback > h2 {
 }
 
 .project-feedback-page {
+  scroll-margin-top: calc(var(--page-heading-height, 0px) + 1rem);
   --feedback-accent: #7099f1;
   font: 1rem/1.5 system-ui, sans-serif;
 }

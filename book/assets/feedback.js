@@ -1,4 +1,5 @@
 const endpoint = 'https://pedagog-feedback.va-kap-spb.chatgpt.site/api/responses';
+const directEndpoint = new URL('/submit', new URL(endpoint, location.href));
 const kinds = {
   review: { title: 'Отзыв о сайте', label: 'Что стоит улучшить или добавить?' },
   question: { title: 'Вопрос о сайте', label: 'Напишите ваш вопрос' },
@@ -75,6 +76,7 @@ function initializeFeedback() {
 
     const submit = form.querySelector('button[type="submit"]');
     const draft = section.querySelector('[data-feedback-draft]');
+    const direct = form.querySelector('[data-feedback-direct]');
     const status = form.querySelector('[data-feedback-status]');
     const quick = form.dataset.feedbackForm === 'quick';
     const currentKind = () => quick ? 'rating' : form.querySelector('input[name="kind"]:checked')?.value ?? 'review';
@@ -107,7 +109,29 @@ function initializeFeedback() {
     }
 
     form.addEventListener('change', update);
-    form.addEventListener('input', () => form.elements.message?.setCustomValidity(''));
+    form.addEventListener('input', () => {
+      form.elements.message?.setCustomValidity('');
+      if (!pending && !saved && !direct.hidden) {
+        direct.hidden = true;
+        status.hidden = true;
+      }
+    });
+    direct.addEventListener('click', () => {
+      if (pending || saved || !id) return;
+      const request = document.createElement('form');
+      request.method = 'post';
+      request.action = directEndpoint;
+      request.target = '_blank';
+      request.rel = 'noopener';
+      const data = document.createElement('input');
+      data.type = 'hidden';
+      data.name = 'response';
+      data.value = JSON.stringify({ ...JSON.parse(lastPayload), id });
+      request.append(data);
+      document.body.append(request);
+      request.submit();
+      request.remove();
+    });
     update();
 
     form.addEventListener('submit', async event => {
@@ -135,26 +159,31 @@ function initializeFeedback() {
       const activeInputs = Array.from(form.querySelectorAll('input:not(:disabled), select:not(:disabled), textarea:not(:disabled)'));
       pending = true;
       submit.disabled = true;
+      direct.hidden = true;
       activeInputs.forEach(input => { input.disabled = true; });
       form.setAttribute('aria-busy', 'true');
       showStatus('Отправляем…');
 
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15000);
       try {
         const res = await fetch(endpoint, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
           body: JSON.stringify({ ...response, id }),
-          signal: AbortSignal.timeout(15000),
+          signal: controller.signal,
         });
         if (!res.ok || (await res.json()).id !== id) throw new Error('Response was not confirmed');
       } catch {
-        showStatus('Не удалось подтвердить сохранение. Ответ остался в форме, попробуйте отправить его ещё раз.');
+        showStatus('Подтверждение не пришло. Можно повторить отправку в отдельной вкладке.');
+        direct.hidden = false;
         activeInputs.forEach(input => { input.disabled = false; });
         submit.disabled = false;
         pending = false;
         update();
         return;
       } finally {
+        clearTimeout(timeout);
         pending = false;
         form.removeAttribute('aria-busy');
       }

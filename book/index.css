@@ -6,7 +6,7 @@ header{flex-direction:row;align-items:center;gap:1.5rem;margin:2rem 0;display:fl
 
 .navigator-graph:not([data-selected]),
 .navigator-graph[data-selected=""] {
-  height: 560px;
+  height: 410px;
 }
 
 .document-reader {
@@ -79,4 +79,111 @@ header{flex-direction:row;align-items:center;gap:1.5rem;margin:2rem 0;display:fl
 
 .document-position-line strong {
   color: var(--dark);
+}
+
+.navigator-graph[data-selected]:not([data-selected=""]) {
+  height: 650px;
+}
+
+.navigator-graph.is-narrow[data-selected]:not([data-selected=""]) {
+  height: 710px;
+}
+
+.navigator-graph .graph-root.is-muted {
+  width: 22%;
+}
+
+.navigator-graph.is-narrow .graph-root.is-muted {
+  width: 44%;
+}
+
+.document-reader .document-table-scroll-hint {
+  display: none;
+}
+
+@media (max-width: 800px) {
+  .document-reader .table-container {
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  .document-reader .table-container > table {
+    margin: .5rem 0;
+    padding: 0;
+    color: var(--darkgray);
+    font-size: .9rem;
+  }
+
+  .document-reader .table-container > table > :is(thead, tbody, tfoot) {
+    line-height: 1.45;
+  }
+
+  .document-reader .table-container > table :is(th, td) {
+    min-width: 5.75rem;
+    max-width: 15rem;
+    padding: .5rem .45rem;
+    overflow-wrap: anywhere;
+    text-align: start;
+    vertical-align: top;
+  }
+
+  .document-reader .table-container > table .document-table-text {
+    min-width: 11rem;
+  }
+
+  .document-reader .document-table-fit > table {
+    width: 100%;
+    table-layout: fixed;
+  }
+
+  .document-reader .document-table-fit > table :is(th, td) {
+    min-width: 0;
+    max-width: none;
+  }
+
+  .document-reader .document-table-codes > table thead th:first-child {
+    width: 25%;
+  }
+
+  .document-reader .document-table-codes > table thead th:nth-child(2) {
+    width: 20%;
+  }
+
+  .document-reader .document-table-stacked > table,
+  .document-reader .document-table-stacked > table > :is(thead, tbody, tfoot) {
+    display: block;
+  }
+
+  .document-reader .document-table-stacked tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border-bottom: 1px solid var(--lightgray);
+  }
+
+  .document-reader .document-table-stacked :is(th, td) {
+    display: block;
+    border: 0;
+  }
+
+  .document-reader .document-table-stacked :is(th, td):first-child {
+    padding-top: .7rem;
+    color: var(--dark);
+    background: var(--highlight);
+    font-weight: 700;
+  }
+
+  .document-reader .document-table-stacked .document-table-empty-label {
+    display: none;
+  }
+
+  .document-reader .document-table-stacked :is(th, td):nth-child(2) {
+    font-weight: 400;
+  }
+
+  .document-reader .document-table-scroll-hint:not([hidden]) {
+    display: block;
+    margin: .35rem 0 0;
+    color: var(--secondary);
+    font: 600 .75rem/1.4 system-ui, sans-serif;
+  }
 }
